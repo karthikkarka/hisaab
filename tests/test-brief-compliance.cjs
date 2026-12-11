@@ -233,9 +233,7 @@ const TARGET_URL = process.argv[2] || 'https://hisaab-app-sand.vercel.app/?today
       });
       await page.click('#add-customer-submit-btn');
       
-      // Adding navigates to customer view, so return to directory to verify customer appears on home list
-      await page.waitForSelector('#back-to-directory-btn', { timeout: 5000 });
-      await page.click('#back-to-directory-btn');
+      // Customer now stays visible on the home list immediately after adding
       await page.waitForSelector('[data-customer="9123456789"]', { timeout: 5000 });
 
       record('CORE-1', 'Add customer & refuse invalid phone', 'Core Requirement', !!errorMsg,

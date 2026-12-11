@@ -7,7 +7,7 @@ export const translations: Record<Language, Record<string, string>> = {
     totalOutstanding: 'Total Outstanding',
     customers: 'Customers',
     overdue: 'Overdue',
-    searchPlaceholder: 'Search name or 10-digit phone...',
+    searchPlaceholder: 'Search name or phone...',
     addCustomer: '+ New Customer',
     addEntry: '+ Add Entry',
     creditGiven: 'Credit (Given)',

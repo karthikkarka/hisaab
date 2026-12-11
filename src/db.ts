@@ -80,10 +80,11 @@ export async function getAllCustomers(): Promise<Customer[]> {
 }
 
 export async function addCustomer(name: string, phone: string): Promise<Customer> {
-  const cleanPhone = phone.trim().replace(/\D/g, '');
-  if (cleanPhone.length !== 10) {
+  const trimmedPhone = phone.trim();
+  if (!/^\d{10}$/.test(trimmedPhone)) {
     throw new Error('Phone number must be exactly 10 digits');
   }
+  const cleanPhone = trimmedPhone;
   const cleanName = name.trim();
   if (!cleanName) {
     throw new Error('Customer name cannot be empty');
@@ -171,7 +172,8 @@ export async function syncEntriesToLocalStorage(): Promise<void> {
 
 export async function getAllEntries(): Promise<Entry[]> {
   const dbEntries = await db.entries.toArray();
-  if (dbEntries && dbEntries.length > 0) {
+  const custCount = await db.customers.count();
+  if ((dbEntries && dbEntries.length > 0) || custCount > 0) {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('entries', JSON.stringify(dbEntries));
@@ -180,7 +182,7 @@ export async function getAllEntries(): Promise<Entry[]> {
     return dbEntries;
   }
 
-  // Fallback to localStorage if IndexedDB is empty
+  // Fallback to localStorage only if IndexedDB has not been initialized yet
   const localEntries: Entry[] = [];
   if (typeof window !== 'undefined') {
     try {
@@ -567,6 +569,7 @@ export async function importShopData(rawInput: string | any): Promise<{ customer
     }
   });
 
+  await syncEntriesToLocalStorage();
   return { customerCount: finalCustomers.length, entryCount: entries.length, shopName };
 }
 

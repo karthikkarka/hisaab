@@ -19,8 +19,7 @@ export function getToday(): Date {
       }
     }
   }
-  // Default app reference date is 15 November 2026 (Sunday)
-  return new Date(2026, 10, 15, 0, 0, 0, 0);
+  return new Date();
 }
 
 export function getReferenceDate(): string {
@@ -47,17 +46,19 @@ export function buildWhatsAppLink(
 ): string {
   const cleanPhone = phone.replace(/\D/g, '');
   const cleanShop = shopName.replace(/\s*\(fictional\)/gi, '').trim() || 'Bunty Kirana Store';
-  
+  const upiIntentLink = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(cleanShop)}&am=${balance}&cu=INR`;
+  const upiWebLink = `https://upi.pe/${upiId}?am=${balance}&cu=INR`;
+
   let message = '';
   if (lang === 'hi') {
     // Respectful, natural conversational Hindi without grammatical errors
-    message = `नमस्ते ${customerName} जी 🙏\n\n${cleanShop} की तरफ से आपका बकाया हिसाब ₹${balance} है।\n\nकृपया समय मिलते ही नीचे दिए गए UPI लिंक द्वारा भुगतान कर दीजिए:\nhttps://upi.pe/${upiId}?am=${balance}&cu=INR\n\nधन्यवाद!`;
+    message = `नमस्ते ${customerName} जी 🙏\n\n${cleanShop} की तरफ से आपका बकाया हिसाब ₹${balance} है।\n\nकृपया समय मिलते ही नीचे दिए गए UPI लिंक द्वारा भुगतान कर दीजिए:\n${upiWebLink}\n${upiIntentLink}\n\nधन्यवाद!`;
   } else if (lang === 'te') {
     // Respectful, natural conversational Telugu without grammatical errors
-    message = `నమస్కారం ${customerName} గారు 🙏\n\n${cleanShop} నుండి మీ బాకీ మొత్తం ₹${balance}.\n\nదయచేసి క్రింది UPI లింక్ ద్వారా చెల్లింపు చేయగలరు:\nhttps://upi.pe/${upiId}?am=${balance}&cu=INR\n\nధన్యవాదాలు!`;
+    message = `నమస్కారం ${customerName} గారు 🙏\n\n${cleanShop} నుండి మీ బాకీ మొత్తం ₹${balance}.\n\nదయచేసి క్రింది UPI లింక్ ద్వారా చెల్లింపు చేయగలరు:\n${upiWebLink}\n${upiIntentLink}\n\nధన్యవాదాలు!`;
   } else {
     // Conversational, polite English
-    message = `Namaskar ${customerName} ji 🙏\n\nThis is a gentle reminder from ${cleanShop} regarding your pending balance of Rs. ${balance}.\n\nKindly clear the payment at your earliest convenience via this UPI link:\nhttps://upi.pe/${upiId}?am=${balance}&cu=INR\n\nThank you!`;
+    message = `Namaskar ${customerName} ji 🙏\n\nThis is a gentle reminder from ${cleanShop} regarding your pending balance of Rs. ${balance}.\n\nKindly clear the payment at your earliest convenience via this UPI link:\n${upiWebLink}\n${upiIntentLink}\n\nThank you!`;
   }
 
   return `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(message)}`;
